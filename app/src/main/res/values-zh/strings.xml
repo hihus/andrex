@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Andrex</string>
+    <string name="app_subtitle">原生控制你的 Rex 服务器</string>
+
+    <string name="hosts">主机</string>
+    <string name="add_host">添加主机</string>
+    <string name="edit_host">编辑主机</string>
+    <string name="host_name">名称</string>
+    <string name="host_address">主机地址</string>
+    <string name="port">端口</string>
+    <string name="username">用户名</string>
+    <string name="password">密码</string>
+    <string name="optional">可选</string>
+    <string name="rex_command">远程 rex 命令</string>
+    <string name="rex_command_hint">留空则自动搜索 PATH、~/.local/bin、Homebrew 及 Rex Server 应用包</string>
+    <string name="rex_server">REX_SERVER</string>
+    <string name="rex_server_hint">多服务器场景下的可选 socket 路径</string>
+    <string name="test_connection">测试连接</string>
+    <string name="testing">测试中...</string>
+    <string name="connect">连接</string>
+    <string name="connecting">连接中...</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+    <string name="edit">编辑</string>
+    <string name="confirm">确认</string>
+    <string name="done">完成</string>
+    <string name="error">错误</string>
+    <string name="unknown_error">出现未知错误</string>
+
+    <string name="host_key_title">确认主机密钥</string>
+    <string name="host_key_prompt">该主机提供了以下 SSH 密钥，是否信任并继续？</string>
+    <string name="host_key_fingerprint">指纹</string>
+    <string name="host_key_mismatch">主机密钥已变化。为防止中间人攻击，连接已被拒绝。</string>
+    <string name="trust_and_connect">信任</string>
+
+    <string name="no_hosts">还没有主机</string>
+    <string name="no_hosts_hint">添加运行 Rex Server 的电脑。</string>
+
+    <string name="connection_stages">连接阶段</string>
+    <string name="stage_tcp">TCP</string>
+    <string name="stage_handshake">SSH 握手</string>
+    <string name="stage_auth">身份认证</string>
+    <string name="stage_rex">查找 rex</string>
+    <string name="stage_dial_stdio">启动 dial-stdio</string>
+    <string name="stage_welcome">Rex 欢迎帧</string>
+    <string name="stage_ready">就绪</string>
+    <string name="connection_failed">连接失败</string>
+    <string name="latency">延迟 %1$d ms</string>
+    <string name="server_revision">API 版本 %1$d</string>
+
+    <string name="sessions">会话</string>
+    <string name="no_sessions">没有会话</string>
+    <string name="no_sessions_hint">创建一个 shell 会话开始使用。</string>
+    <string name="new_session">新建会话</string>
+    <string name="session_label">会话名称</string>
+    <string name="rename_session">重命名会话</string>
+    <string name="rename_window">重命名窗口</string>
+    <string name="destroy_session">销毁会话</string>
+    <string name="destroy_session_confirm">销毁该会话及其中的所有程序？</string>
+    <string name="create">创建</string>
+    <string name="session_connected">已连接</string>
+
+    <string name="status_working">运行中</string>
+    <string name="status_waiting">等待确认</string>
+    <string name="status_failed">失败</string>
+    <string name="status_finished">已完成</string>
+    <string name="status_idle">空闲</string>
+
+    <string name="windows">窗口</string>
+    <string name="new_window">新建窗口</string>
+    <string name="new_split">分屏</string>
+    <string name="close_window">关闭窗口</string>
+    <string name="close_window_confirm">关闭该窗口及其中所有面板？</string>
+    <string name="close_pane">关闭面板</string>
+    <string name="close_pane_confirm">关闭该面板并停止其中的程序？</string>
+    <string name="panes">面板</string>
+    <string name="panes_count">%1$d 个面板</string>
+    <string name="terminal">终端</string>
+    <string name="quick_keys">按键</string>
+    <string name="prompt_hint">输入要发送给 agent 的提示词...</string>
+    <string name="send">发送</string>
+    <string name="paste">粘贴</string>
+    <string name="copy">复制</string>
+    <string name="select_all">全选</string>
+    <string name="clear">清空</string>
+    <string name="refresh_screen">刷新画面</string>
+    <string name="screen_refreshed">画面已刷新</string>
+
+    <string name="ports">端口</string>
+    <string name="ports_title">监听端口</string>
+    <string name="no_ports">没有监听端口</string>
+    <string name="forward_and_open">转发并打开</string>
+    <string name="stop_forward">停止转发</string>
+    <string name="forwarded_at">已转发到 127.0.0.1:%1$d</string>
+    <string name="run_in_browser">在浏览器中打开</string>
+
+    <string name="logs">日志</string>
+    <string name="connection_logs">连接日志</string>
+    <string name="clear_logs">清空日志</string>
+    <string name="reconnecting">正在重连...</string>
+    <string name="reconnect_now">立即重连</string>
+    <string name="disconnected">已断开</string>
+    <string name="reconnect_prompt">连接已断开，Rex 会话仍在服务器上运行。</string>
+    <string name="connection_lost">与服务器的连接已断开</string>
+    <string name="session_not_found">该会话已不存在</string>
+
+    <string name="take_control">接管控制</string>
+    <string name="request_control">请求控制</string>
+    <string name="control_mode_take">立即接管控制</string>
+    <string name="control_mode_request">空闲时请求控制</string>
+    <string name="control_mode">面板控制权</string>
+    <string name="block_ownership">面板控制权</string>
+    <string name="settings">设置</string>
+    <string name="owned_by">控制者：%1$s</string>
+    <string name="not_owned">无控制者</string>
+    <string name="pwd">工作目录</string>
+    <string name="program">程序</string>
+    <string name="title">标题</string>
+    <string name="exit_code">退出码</string>
+    <string name="session_menu">会话菜单</string>
+    <string name="host_menu">主机菜单</string>
+    <string name="remove_host">移除主机</string>
+    <string name="remove_host_confirm">移除该主机及其保存的密码？</string>
+    <string name="disconnect">断开连接</string>
+
+    <string name="password_required">请输入密码</string>
+    <string name="host_required">请输入主机地址</string>
+    <string name="username_required">请输入用户名</string>
+    <string name="invalid_port">请输入有效端口</string>
+    <string name="connected_to">已连接到 %1$s</string>
+
+    <string name="terminal_loading">正在恢复终端...</string>
+    <string name="terminal_fallback">快照不可用，已使用文本恢复</string>
+    <string name="terminal_closed">该终端已关闭</string>
+    <string name="terminal_error">终端错误</string>
+    <string name="retry">重试</string>
+    <string name="scrollback">回看</string>
+    <string name="hide_keyboard">收起键盘</string>
+    <string name="send_prompt">发送提示词</string>
+
+    <string name="key_esc">Esc</string>
+    <string name="key_tab">Tab</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_up">↑</string>
+    <string name="key_down">↓</string>
+    <string name="key_left">←</string>
+    <string name="key_right">→</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_backspace">⌫</string>
+    <string name="key_pgup">PgUp</string>
+    <string name="key_pgdn">PgDn</string>
+    <string name="key_ctrl_c">Ctrl-C</string>
+    <string name="key_ctrl_d">Ctrl-D</string>
+    <string name="key_ctrl_z">Ctrl-Z</string>
+    <string name="key_ctrl_l">Ctrl-L</string>
+    <string name="key_ctrl_r">Ctrl-R</string>
+
+    <string name="connection_section">连接</string>
+    <string name="connection_method">连接方式</string>
+    <string name="method_direct">直连</string>
+    <string name="method_tailscale">Tailscale</string>
+    <string name="tailscale_connected">Tailscale/VPN 已连接</string>
+    <string name="tailscale_disconnected">Tailscale/VPN 未连接</string>
+    <string name="tailscale_hint">通过 Tailscale 虚拟网络连接该主机。连接前请先打开 Tailscale 并登录。</string>
+    <string name="tailscale_not_connected">Tailscale/VPN 未连接，请先打开 Tailscale 并登录后重试。</string>
+    <string name="open_tailscale">打开 Tailscale</string>
+    <string name="tailscale_open_failed">无法打开 Tailscale，请先从应用商店安装。</string>
+    <string name="rex_section">Rex</string>
+    <string name="no_active_session">选择一个会话</string>
+    <string name="no_active_session_hint">选择一个会话以打开终端。</string>
+    <string name="close">关闭</string>
+    <string name="back">返回</string>
+
+    <string name="language">语言</string>
+    <string name="language_system">跟随系统</string>
+    <string name="language_chinese">中文</string>
+    <string name="language_english">English</string>
+    <string name="orientation">屏幕方向</string>
+    <string name="orientation_system">自动旋转</string>
+    <string name="orientation_portrait">竖屏</string>
+    <string name="orientation_landscape">横屏</string>
+    <string name="rotate_screen">切换横竖屏</string>
+    <string name="settings_footer">应用退到后台 60 秒后会断开连接；Rex 会话仍在服务器上运行。</string>
+    <string name="customize_quick_keys">自定义快捷键</string>
+    <string name="drag_to_reorder">拖动左侧手柄调整顺序</string>
+    <string name="reset">重置</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#080B11"
+                android:centerColor="#111C2F"
+                android:endColor="#0B0D10" />
+        </shape>
+    </item>
+    <item
+        android:width="124dp"
+        android:height="124dp"
+        android:gravity="center">
+        <shape android:shape="rectangle">
+            <corners android:radius="32dp" />
+            <solid android:color="#141C29" />
+            <stroke android:width="2dp" android:color="#2A3B55" />
+        </shape>
+    </item>
+    <item
+        android:width="100dp"
+        android:height="100dp"
+        android:drawable="@drawable/ic_rex_glyph"
+        android:gravity="center" />
+</layer-list>

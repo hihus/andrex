@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.RexNative.Splash" parent="Theme.RexNative">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:windowSplashScreenBackground">@color/rex_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_rex_glyph</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/rex_background</item>
+    </style>
+</resources>

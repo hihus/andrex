@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Andrex</string>
+    <string name="app_subtitle">Native control for your Rex server</string>
+
+    <string name="hosts">Hosts</string>
+    <string name="add_host">Add host</string>
+    <string name="edit_host">Edit host</string>
+    <string name="host_name">Name</string>
+    <string name="host_address">Host</string>
+    <string name="port">Port</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="optional">Optional</string>
+    <string name="rex_command">Remote rex command</string>
+    <string name="rex_command_hint">Leave empty to search PATH, ~/.local/bin, Homebrew, and the Rex Server app bundle</string>
+    <string name="rex_server">REX_SERVER</string>
+    <string name="rex_server_hint">Optional socket path for multiple servers</string>
+    <string name="test_connection">Test connection</string>
+    <string name="testing">Testing...</string>
+    <string name="connect">Connect</string>
+    <string name="connecting">Connecting...</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="confirm">Confirm</string>
+    <string name="done">Done</string>
+    <string name="error">Error</string>
+    <string name="unknown_error">Something went wrong</string>
+
+    <string name="host_key_title">Verify host key</string>
+    <string name="host_key_prompt">The host presented this SSH key. Trust it and continue?</string>
+    <string name="host_key_fingerprint">Fingerprint</string>
+    <string name="host_key_mismatch">The host key changed. The connection was refused to prevent a man-in-the-middle attack.</string>
+    <string name="trust_and_connect">Trust</string>
+
+    <string name="no_hosts">No hosts yet</string>
+    <string name="no_hosts_hint">Add the machine that runs Rex Server.</string>
+
+    <string name="connection_stages">Connection stages</string>
+    <string name="stage_tcp">TCP</string>
+    <string name="stage_handshake">SSH handshake</string>
+    <string name="stage_auth">Authentication</string>
+    <string name="stage_rex">Finding rex</string>
+    <string name="stage_dial_stdio">Starting dial-stdio</string>
+    <string name="stage_welcome">Rex welcome</string>
+    <string name="stage_ready">Ready</string>
+    <string name="connection_failed">Connection failed</string>
+    <string name="latency">RTT %1$d ms</string>
+    <string name="server_revision">API revision %1$d</string>
+
+    <string name="sessions">Sessions</string>
+    <string name="no_sessions">No sessions</string>
+    <string name="no_sessions_hint">Create a shell session to get started.</string>
+    <string name="new_session">New session</string>
+    <string name="session_label">Session label</string>
+    <string name="rename_session">Rename session</string>
+    <string name="rename_window">Rename window</string>
+    <string name="destroy_session">Destroy session</string>
+    <string name="destroy_session_confirm">Destroy this session and every program in it?</string>
+    <string name="create">Create</string>
+    <string name="session_connected">Connected</string>
+
+    <string name="status_working">Working</string>
+    <string name="status_waiting">Waiting</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_finished">Finished</string>
+    <string name="status_idle">Idle</string>
+
+    <string name="windows">Windows</string>
+    <string name="new_window">New window</string>
+    <string name="new_split">Split pane</string>
+    <string name="close_window">Close window</string>
+    <string name="close_window_confirm">Close this window and every pane in it?</string>
+    <string name="close_pane">Close pane</string>
+    <string name="close_pane_confirm">Close this pane and stop its program?</string>
+    <string name="panes">Panes</string>
+    <string name="panes_count">%1$d panes</string>
+    <string name="terminal">Terminal</string>
+    <string name="quick_keys">Keys</string>
+    <string name="prompt_hint">Type a prompt for the agent...</string>
+    <string name="send">Send</string>
+    <string name="paste">Paste</string>
+    <string name="copy">Copy</string>
+    <string name="select_all">Select all</string>
+    <string name="clear">Clear</string>
+    <string name="refresh_screen">Refresh screen</string>
+    <string name="screen_refreshed">Screen refreshed</string>
+
+    <string name="ports">Ports</string>
+    <string name="ports_title">Listening ports</string>
+    <string name="no_ports">No listening ports</string>
+    <string name="forward_and_open">Forward and open</string>
+    <string name="stop_forward">Stop forwarding</string>
+    <string name="forwarded_at">Forwarded to 127.0.0.1:%1$d</string>
+    <string name="run_in_browser">Open in browser</string>
+
+    <string name="logs">Logs</string>
+    <string name="connection_logs">Connection log</string>
+    <string name="clear_logs">Clear log</string>
+    <string name="reconnecting">Reconnecting...</string>
+    <string name="reconnect_now">Reconnect now</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="reconnect_prompt">The connection dropped. Rex sessions keep running.</string>
+    <string name="connection_lost">Connection to the server was lost</string>
+    <string name="session_not_found">The session no longer exists</string>
+
+    <string name="take_control">Take control</string>
+    <string name="request_control">Request control</string>
+    <string name="control_mode_take">Take control immediately</string>
+    <string name="control_mode_request">Request control when free</string>
+    <string name="control_mode">Block ownership</string>
+    <string name="block_ownership">Block ownership</string>
+    <string name="settings">Settings</string>
+    <string name="owned_by">Owned by %1$s</string>
+    <string name="not_owned">No owner</string>
+    <string name="pwd">Working directory</string>
+    <string name="program">Program</string>
+    <string name="title">Title</string>
+    <string name="exit_code">Exit code</string>
+    <string name="session_menu">Session menu</string>
+    <string name="host_menu">Host menu</string>
+    <string name="remove_host">Remove host</string>
+    <string name="remove_host_confirm">Remove this host and its saved password?</string>
+    <string name="disconnect">Disconnect</string>
+
+    <string name="password_required">Enter a password</string>
+    <string name="host_required">Enter a host</string>
+    <string name="username_required">Enter a username</string>
+    <string name="invalid_port">Enter a valid port</string>
+    <string name="connected_to">Connected to %1$s</string>
+
+    <string name="terminal_loading">Restoring terminal...</string>
+    <string name="terminal_fallback">Snapshot unavailable; restored from text</string>
+    <string name="terminal_closed">This terminal has closed</string>
+    <string name="terminal_error">Terminal error</string>
+    <string name="retry">Retry</string>
+    <string name="scrollback">Scrollback</string>
+    <string name="hide_keyboard">Hide keyboard</string>
+    <string name="send_prompt">Send prompt</string>
+
+    <string name="key_esc">Esc</string>
+    <string name="key_tab">Tab</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_up">↑</string>
+    <string name="key_down">↓</string>
+    <string name="key_left">←</string>
+    <string name="key_right">→</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_backspace">⌫</string>
+    <string name="key_pgup">PgUp</string>
+    <string name="key_pgdn">PgDn</string>
+    <string name="key_ctrl_c">Ctrl-C</string>
+    <string name="key_ctrl_d">Ctrl-D</string>
+    <string name="key_ctrl_z">Ctrl-Z</string>
+    <string name="key_ctrl_l">Ctrl-L</string>
+    <string name="key_ctrl_r">Ctrl-R</string>
+
+    <string name="connection_section">Connection</string>
+    <string name="connection_method">Connection method</string>
+    <string name="method_direct">Direct</string>
+    <string name="method_tailscale">Tailscale</string>
+    <string name="tailscale_connected">Tailscale/VPN connected</string>
+    <string name="tailscale_disconnected">Tailscale/VPN not connected</string>
+    <string name="tailscale_hint">Route this connection through the Tailscale VPN. Open Tailscale and sign in before connecting.</string>
+    <string name="tailscale_not_connected">Tailscale/VPN is not connected. Open Tailscale, sign in, then try again.</string>
+    <string name="open_tailscale">Open Tailscale</string>
+    <string name="tailscale_open_failed">Could not open Tailscale. Install it from the Play Store first.</string>
+    <string name="rex_section">Rex</string>
+    <string name="no_active_session">Select a session</string>
+    <string name="no_active_session_hint">Choose a session to open its terminal.</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+
+    <string name="language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_chinese">中文</string>
+    <string name="language_english">English</string>
+    <string name="orientation">Screen orientation</string>
+    <string name="orientation_system">Auto rotate</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="rotate_screen">Switch orientation</string>
+    <string name="settings_footer">The app disconnects after 60s in the background; Rex sessions keep running on the server.</string>
+    <string name="customize_quick_keys">Customize quick keys</string>
+    <string name="drag_to_reorder">Drag the left handle to reorder</string>
+    <string name="reset">Reset</string>
+</resources>
