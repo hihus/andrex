@@ -2,11 +2,13 @@ package com.hrex.rexnative.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,22 +17,21 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -39,14 +40,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -59,10 +58,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,23 +76,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -155,7 +157,6 @@ fun SessionScreen(
         )
     }
     var hierarchyOpen by remember { mutableStateOf(false) }
-    var keyEditorOpen by remember { mutableStateOf(false) }
     var renameSessionOpen by remember { mutableStateOf(false) }
     var renameWindowOpen by remember { mutableStateOf(false) }
     var closePaneTarget by remember { mutableStateOf<RexBlock?>(null) }
@@ -241,6 +242,15 @@ fun SessionScreen(
             .imePadding()
             .background(RexColors.background),
     ) {
+        TerminalTitleBar(
+            title = "${
+                view.label.ifBlank { sessionId }
+            } › ${block.label.ifBlank { shortId(block.blockId) }}",
+            subtitle = runtime?.pwd?.takeIf { it.isNotBlank() }
+                ?: stringResource(statusLabel(viewModel.blockStatus(runtime))),
+            status = viewModel.blockStatus(runtime),
+            onBack = onBack,
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -266,8 +276,8 @@ fun SessionScreen(
                     terminalEmulator = session.emulator,
                     modifier = Modifier.fillMaxSize(),
                     typeface = terminalTypeface,
-                    backgroundColor = RexColors.background,
-                    foregroundColor = RexColors.text,
+                    backgroundColor = RexColors.terminalBackground,
+                    foregroundColor = RexColors.terminalForeground,
                     initialFontSize = 12.5.sp,
                     minFontSize = 7.sp,
                     maxFontSize = 28.sp,
@@ -337,27 +347,28 @@ fun SessionScreen(
                 }
             }
 
-            FloatingSessionBar(
-                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                sessionLabel = view.label.ifBlank { sessionId },
-                paneLabel = block.label.ifBlank { shortId(block.blockId) },
-                status = viewModel.blockStatus(runtime),
-                onBack = onBack,
-                onRefresh = { session?.refreshScreen() },
-                onOpenHierarchy = { hierarchyOpen = true },
-            )
+            if (session != null && terminalModes.alternateScreen) {
+                TerminalScrollRail(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .fillMaxHeight()
+                        .padding(top = 64.dp, bottom = 64.dp, end = 2.dp),
+                    onScroll = { up -> session.sendScroll(up) },
+                )
+            }
         }
 
         HorizontalDivider(color = RexColors.border)
         QuickKeys(
             keys = quickKeys,
             onSend = { bytes -> session?.sendBytes(bytes) },
-            onEdit = { keyEditorOpen = true },
+            onOpenHierarchy = { hierarchyOpen = true },
         )
         PromptBar(
             value = prompt,
             onValueChange = { prompt = it },
             onSend = ::sendPrompt,
+            onRefresh = { session?.refreshScreen() },
         )
     }
 
@@ -571,15 +582,6 @@ fun SessionScreen(
         }
     }
 
-    if (keyEditorOpen) {
-        QuickKeysEditorDialog(
-            keys = QuickKey.ordered(ui.quickKeyOrder),
-            onOrderChange = { viewModel.setQuickKeyOrder(it) },
-            onReset = { viewModel.setQuickKeyOrder(QuickKey.defaultOrder) },
-            onClose = { keyEditorOpen = false },
-        )
-    }
-
     if (renameSessionOpen) {
         RexLabelDialog(
             title = stringResource(R.string.rename_session),
@@ -780,71 +782,47 @@ private fun BlockStatusHeader(
 }
 
 @Composable
-private fun FloatingSessionBar(
-    modifier: Modifier,
-    sessionLabel: String,
-    paneLabel: String,
+private fun TerminalTitleBar(
+    title: String,
+    subtitle: String,
     status: AppSessionStatus,
     onBack: () -> Unit,
-    onRefresh: () -> Unit,
-    onOpenHierarchy: () -> Unit,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
-        color = RexColors.surfaceHigh,
-        border = androidx.compose.foundation.BorderStroke(1.dp, RexColors.borderStrong),
-        shadowElevation = 6.dp,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(RexColors.surface)
+                .padding(start = 2.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.back),
                     tint = RexColors.textMuted,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(19.dp),
                 )
             }
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(22.dp))
-                    .clickable(onClick = onOpenHierarchy)
-                    .padding(start = 2.dp, end = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(7.dp)
-                        .background(statusColor(status), CircleShape),
-                )
-                Spacer(Modifier.width(7.dp))
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .background(statusColor(status), CircleShape),
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
                 Text(
-                    "$sessionLabel › $paneLabel",
+                    title,
                     color = RexColors.text,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 210.dp),
                 )
-                Spacer(Modifier.width(6.dp))
-                Icon(
-                    Icons.Default.AccountTree,
-                    contentDescription = stringResource(R.string.session_menu),
-                    tint = RexColors.accent,
-                    modifier = Modifier.size(16.dp),
-                )
+                MonoText(subtitle, color = RexColors.textFaint, fontSize = 10f)
             }
-            IconButton(onClick = onRefresh, modifier = Modifier.size(34.dp)) {
-                Icon(
-                    Icons.Default.Refresh,
-                    contentDescription = stringResource(R.string.refresh_screen),
-                    tint = RexColors.textMuted,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-            Spacer(Modifier.width(2.dp))
         }
+        HorizontalDivider(color = RexColors.border)
     }
 }
 
@@ -853,7 +831,7 @@ private fun FloatingSessionBar(
 private fun QuickKeys(
     keys: List<QuickKey>,
     onSend: (ByteArray) -> Unit,
-    onEdit: () -> Unit,
+    onOpenHierarchy: () -> Unit,
 ) {
     if (keys.isEmpty()) return
     val labels = keys.map { stringResource(it.labelRes) }
@@ -915,10 +893,10 @@ private fun QuickKeys(
                     }
                 }
             }
-            IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onOpenHierarchy, modifier = Modifier.size(36.dp)) {
                 Icon(
-                    Icons.Default.Tune,
-                    contentDescription = stringResource(R.string.customize_quick_keys),
+                    Icons.Default.AccountTree,
+                    contentDescription = stringResource(R.string.session_menu),
                     tint = RexColors.textMuted,
                     modifier = Modifier.size(18.dp),
                 )
@@ -984,125 +962,6 @@ private fun chunkQuickKeys(
 }
 
 @Composable
-private fun QuickKeysEditorDialog(
-    keys: List<QuickKey>,
-    onOrderChange: (List<String>) -> Unit,
-    onReset: () -> Unit,
-    onClose: () -> Unit,
-) {
-    val rowHeight = 40.dp
-    val rowHeightPx = with(LocalDensity.current) { rowHeight.toPx() }
-    var draggingId by remember { mutableStateOf<String?>(null) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
-    val currentKeys = rememberUpdatedState(keys)
-
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.customize_quick_keys)) },
-        text = {
-            Column {
-                Text(
-                    stringResource(R.string.drag_to_reorder),
-                    color = RexColors.textFaint,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                LazyColumn(modifier = Modifier.heightIn(max = 470.dp)) {
-                    itemsIndexed(keys, key = { _, key -> key.id }) { index, key ->
-                        val dragging = draggingId == key.id
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(rowHeight)
-                                .zIndex(if (dragging) 1f else 0f)
-                                .graphicsLayer {
-                                    translationY = if (dragging) dragOffset else 0f
-                                }
-                                .background(
-                                    if (dragging) RexColors.surfaceAlt else Color.Transparent,
-                                    RoundedCornerShape(8.dp),
-                                )
-                                .padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .pointerInput(key.id) {
-                                        detectDragGestures(
-                                            onDragStart = {
-                                                draggingId = key.id
-                                                dragOffset = 0f
-                                            },
-                                            onDrag = { change, amount ->
-                                                change.consume()
-                                                dragOffset += amount.y
-                                                val list = currentKeys.value
-                                                val from = list.indexOfFirst { it.id == key.id }
-                                                if (from >= 0) {
-                                                    val target = (
-                                                        from + (dragOffset / rowHeightPx).roundToInt()
-                                                        ).coerceIn(0, list.lastIndex)
-                                                    if (target != from) {
-                                                        val next = list.toMutableList()
-                                                        val item = next.removeAt(from)
-                                                        next.add(target, item)
-                                                        onOrderChange(next.map { it.id })
-                                                        dragOffset -= (target - from) * rowHeightPx
-                                                    }
-                                                }
-                                            },
-                                            onDragEnd = {
-                                                draggingId = null
-                                                dragOffset = 0f
-                                            },
-                                            onDragCancel = {
-                                                draggingId = null
-                                                dragOffset = 0f
-                                            },
-                                        )
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    Icons.Default.DragHandle,
-                                    contentDescription = stringResource(R.string.drag_to_reorder),
-                                    tint = if (dragging) RexColors.accent else RexColors.textFaint,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                stringResource(key.labelRes),
-                                color = if (dragging) RexColors.text else RexColors.textMuted,
-                                fontSize = 13.sp,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                "${index + 1}",
-                                color = RexColors.textFaint,
-                                fontSize = 10.sp,
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onClose) {
-                Text(stringResource(R.string.close))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onReset) {
-                Text(stringResource(R.string.reset))
-            }
-        },
-        containerColor = RexColors.surface,
-    )
-}
-
-@Composable
 private fun Modifier.tuiSwipe(
     enabled: Boolean,
     onScroll: (Boolean) -> Unit,
@@ -1111,7 +970,8 @@ private fun Modifier.tuiSwipe(
     val callback by rememberUpdatedState(onScroll)
     return pointerInput(Unit) {
         val slop = viewConfiguration.touchSlop
-        val step = 44.dp.toPx()
+        // One wheel step per 12.dp of finger travel: twice as fast as before.
+        val step = 12.dp.toPx()
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             var lastY = down.position.y
@@ -1140,33 +1000,138 @@ private fun Modifier.tuiSwipe(
 }
 
 @Composable
+private fun TerminalScrollRail(
+    modifier: Modifier,
+    onScroll: (Boolean) -> Unit,
+) {
+    val callback by rememberUpdatedState(onScroll)
+    var fraction by remember { mutableFloatStateOf(1f) }
+    BoxWithConstraints(modifier = modifier.width(24.dp)) {
+        val thumbHeight = (maxHeight * 0.12f).coerceIn(28.dp, 72.dp)
+        val travel = (maxHeight - thumbHeight).coerceAtLeast(0.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(travel) {
+                    // 6.dp of thumb travel = one wheel/page step, so dragging
+                    // the rail moves through long agent logs quickly.
+                    val stepPx = 6.dp.toPx()
+                    val travelPx = travel.toPx()
+                    var carry = 0f
+                    detectVerticalDragGestures { change, dragAmount ->
+                        change.consume()
+                        if (travelPx > 0f) {
+                            fraction = (fraction + dragAmount / travelPx).coerceIn(0f, 1f)
+                        }
+                        carry += dragAmount
+                        var guard = 0
+                        while (abs(carry) >= stepPx && guard++ < 12) {
+                            val up = carry < 0f
+                            callback(up)
+                            carry -= if (up) -stepPx else stepPx
+                        }
+                        carry = carry.coerceIn(-stepPx * 12f, stepPx * 12f)
+                    }
+                },
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(4.dp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(RexColors.textFaint.copy(alpha = 0.25f)),
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset {
+                        IntOffset(0, (travel.toPx() * fraction).roundToInt())
+                    }
+                    .width(14.dp)
+                    .height(thumbHeight)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(RexColors.accent.copy(alpha = 0.85f)),
+            )
+        }
+    }
+}
+
+@Composable
 private fun PromptBar(
     value: String,
     onValueChange: (String) -> Unit,
     onSend: () -> Unit,
+    onRefresh: () -> Unit,
 ) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        OutlinedTextField(
+        IconButton(onClick = onRefresh, modifier = Modifier.size(36.dp)) {
+            Icon(
+                Icons.Default.Refresh,
+                contentDescription = stringResource(R.string.refresh_screen),
+                tint = RexColors.textMuted,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.weight(1f),
-            placeholder = {
-                Text(stringResource(R.string.prompt_hint), fontSize = 12.sp)
-            },
+            modifier = Modifier.weight(1f).focusRequester(focusRequester),
             singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            textStyle = TextStyle(color = RexColors.text, fontSize = 13.sp),
+            cursorBrush = SolidColor(RexColors.accent),
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Send,
+                keyboardType = KeyboardType.Text,
+            ),
             keyboardActions = KeyboardActions(onSend = { onSend() }),
-            textStyle = MaterialTheme.typography.bodySmall,
+            decorationBox = { inner ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(RexColors.surface)
+                        .border(1.dp, RexColors.border, RoundedCornerShape(18.dp))
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                        ) {
+                            focusRequester.requestFocus()
+                            keyboard?.show()
+                        }
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (value.isEmpty()) {
+                        Text(
+                            stringResource(R.string.prompt_hint),
+                            color = RexColors.textFaint,
+                            fontSize = 11.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    inner()
+                }
+            },
         )
-        IconButton(onClick = onSend, enabled = value.isNotBlank()) {
+        IconButton(
+            onClick = onSend,
+            enabled = value.isNotBlank(),
+            modifier = Modifier.size(36.dp),
+        ) {
             Icon(
                 Icons.Default.Send,
                 contentDescription = stringResource(R.string.send_prompt),
                 tint = if (value.isNotBlank()) RexColors.accent else RexColors.textFaint,
+                modifier = Modifier.size(20.dp),
             )
         }
     }

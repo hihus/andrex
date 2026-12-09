@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -44,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -102,7 +105,7 @@ fun HostsScreen(
                 FloatingActionButton(
                     onClick = onAdd,
                     containerColor = RexColors.accent,
-                    contentColor = RexColors.background,
+                    contentColor = Color.White,
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_host))
                 }
@@ -129,10 +132,17 @@ fun HostsScreen(
                 )
             }
         } else {
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(156.dp),
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    end = 12.dp,
+                    top = 10.dp,
+                    bottom = 92.dp,
+                ),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(ui.hosts, key = { it.id }) { host ->
                     HostCard(
@@ -160,38 +170,82 @@ private fun HostCard(
     var menuOpen by remember { mutableStateOf(false) }
     Card(
         onClick = onEdit,
+        modifier = Modifier.fillMaxWidth().height(200.dp),
         colors = CardDefaults.cardColors(containerColor = RexColors.surface),
         border = BorderStroke(1.dp, RexColors.border),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Column(
+            modifier = Modifier.fillMaxSize().padding(12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(RexColors.accent.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.Dns, contentDescription = null, tint = RexColors.accent)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(RexColors.accent.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Default.Dns,
+                        contentDescription = null,
+                        tint = RexColors.accent,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Box {
+                    IconButton(
+                        onClick = { menuOpen = true },
+                        modifier = Modifier.size(30.dp),
+                    ) {
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.host_menu),
+                            tint = RexColors.textMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                        containerColor = RexColors.surfaceHigh,
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.edit)) },
+                            onClick = {
+                                menuOpen = false
+                                onEdit()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.remove_host), color = RexColors.red) },
+                            onClick = {
+                                menuOpen = false
+                                onDelete()
+                            },
+                        )
+                    }
+                }
             }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    host.displayName,
-                    color = RexColors.text,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.size(2.dp))
-                MonoText("${host.username}@${host.endpoint}", fontSize = 11f)
-                if (host.useTailscale) {
-                    Spacer(Modifier.size(3.dp))
-                    Text(
+            Spacer(Modifier.size(10.dp))
+            Text(
+                host.displayName,
+                color = RexColors.text,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.size(3.dp))
+            MonoText("${host.username}@${host.endpoint}", fontSize = 10f)
+            Spacer(Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth().height(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                when {
+                    host.useTailscale -> Text(
                         stringResource(R.string.method_tailscale),
                         color = RexColors.cyan,
                         fontSize = 10.sp,
@@ -200,47 +254,23 @@ private fun HostCard(
                             .background(RexColors.cyan.copy(alpha = 0.12f))
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
-                }
-                if (!host.knownHostKey.isNullOrBlank()) {
-                    Spacer(Modifier.size(2.dp))
-                    MonoText(stringResource(R.string.stage_handshake) + " · pinned", color = RexColors.textFaint, fontSize = 10f)
-                }
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Button(
-                    onClick = {
-                        val password = storedPassword(host)
-                        if (password.isNullOrEmpty()) onEdit() else onConnect(password)
-                    },
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                ) {
-                    Text(stringResource(R.string.connect), fontSize = 12.sp)
-                }
-            }
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.host_menu))
-                }
-                DropdownMenu(
-                    expanded = menuOpen,
-                    onDismissRequest = { menuOpen = false },
-                    containerColor = RexColors.surfaceHigh,
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.edit)) },
-                        onClick = {
-                            menuOpen = false
-                            onEdit()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.remove_host), color = RexColors.red) },
-                        onClick = {
-                            menuOpen = false
-                            onDelete()
-                        },
+                    !host.knownHostKey.isNullOrBlank() -> MonoText(
+                        stringResource(R.string.stage_handshake) + " · pinned",
+                        color = RexColors.textFaint,
+                        fontSize = 9.5f,
                     )
                 }
+            }
+            Spacer(Modifier.size(8.dp))
+            Button(
+                onClick = {
+                    val password = storedPassword(host)
+                    if (password.isNullOrEmpty()) onEdit() else onConnect(password)
+                },
+                modifier = Modifier.fillMaxWidth().height(36.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+            ) {
+                Text(stringResource(R.string.connect), fontSize = 12.sp)
             }
         }
     }

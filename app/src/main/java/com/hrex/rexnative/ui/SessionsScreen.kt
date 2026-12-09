@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -154,10 +156,17 @@ fun SessionsScreen(
                 )
             }
         } else {
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(156.dp),
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp),
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    end = 12.dp,
+                    top = 6.dp,
+                    bottom = 16.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(ui.sessions, key = { it.sessionId }) { session ->
                     val status = viewModel.sessionStatus(session.sessionId)
@@ -171,7 +180,6 @@ fun SessionsScreen(
                         onDestroy = { destroyTarget = session },
                     )
                 }
-                item { Spacer(Modifier.size(20.dp)) }
             }
         }
     }
@@ -380,89 +388,102 @@ private fun SessionCard(
     var menuOpen by remember { mutableStateOf(false) }
     Card(
         onClick = onOpen,
+        modifier = Modifier.fillMaxWidth().height(170.dp),
         colors = CardDefaults.cardColors(containerColor = RexColors.surface),
         border = BorderStroke(1.dp, RexColors.border),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        Column(
+            modifier = Modifier.fillMaxSize().padding(12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(sessionTint(session.sessionId).copy(alpha = 0.14f))
-                    .border(
-                        1.dp,
-                        sessionTint(session.sessionId).copy(alpha = 0.28f),
-                        RoundedCornerShape(12.dp),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Default.Terminal,
-                    contentDescription = null,
-                    tint = sessionTint(session.sessionId),
-                    modifier = Modifier.size(22.dp),
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(12.dp)
-                        .background(RexColors.surface, CircleShape)
-                        .padding(2.5.dp)
-                        .background(statusColor(status), CircleShape),
-                )
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    session.label.ifBlank { session.sessionId },
-                    color = RexColors.text,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.size(2.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    MonoText(shortId(session.sessionId), fontSize = 10.5f)
-                    if (blockCount > 0) {
-                        Spacer(Modifier.width(8.dp))
-                        MonoText(
-                            stringResource(R.string.panes_count, blockCount),
-                            color = RexColors.textFaint,
-                            fontSize = 10f,
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(sessionTint(session.sessionId).copy(alpha = 0.14f))
+                        .border(
+                            1.dp,
+                            sessionTint(session.sessionId).copy(alpha = 0.28f),
+                            RoundedCornerShape(11.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Default.Terminal,
+                        contentDescription = null,
+                        tint = sessionTint(session.sessionId),
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(12.dp)
+                            .background(RexColors.surface, CircleShape)
+                            .padding(2.5.dp)
+                            .background(statusColor(status), CircleShape),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Box {
+                    IconButton(
+                        onClick = { menuOpen = true },
+                        modifier = Modifier.size(30.dp),
+                    ) {
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.session_menu),
+                            tint = RexColors.textMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                        containerColor = RexColors.surfaceHigh,
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.rename_session)) },
+                            onClick = {
+                                menuOpen = false
+                                onRename()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.destroy_session), color = RexColors.red) },
+                            onClick = {
+                                menuOpen = false
+                                onDestroy()
+                            },
                         )
                     }
                 }
             }
-            StatusPill(status, stringResource(statusLabel(status)))
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.session_menu))
-                }
-                DropdownMenu(
-                    expanded = menuOpen,
-                    onDismissRequest = { menuOpen = false },
-                    containerColor = RexColors.surfaceHigh,
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.rename_session)) },
-                        onClick = {
-                            menuOpen = false
-                            onRename()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.destroy_session), color = RexColors.red) },
-                        onClick = {
-                            menuOpen = false
-                            onDestroy()
-                        },
+            Spacer(Modifier.size(10.dp))
+            Text(
+                session.label.ifBlank { session.sessionId },
+                color = RexColors.text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.size(4.dp))
+            MonoText(shortId(session.sessionId), fontSize = 10f)
+            Spacer(Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (blockCount > 0) {
+                    MonoText(
+                        stringResource(R.string.panes_count, blockCount),
+                        color = RexColors.textFaint,
+                        fontSize = 9.5f,
                     )
                 }
+                Spacer(Modifier.weight(1f))
+                StatusPill(status, stringResource(statusLabel(status)))
             }
         }
     }

@@ -2,7 +2,7 @@ package com.hrex.rexnative.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -13,43 +13,54 @@ import com.hrex.rexnative.model.AppConnectionStatus
 import com.hrex.rexnative.model.AppSessionStatus
 
 object RexColors {
-    val background = Color(0xFF0B0D10)
-    val surface = Color(0xFF11151A)
-    val surfaceAlt = Color(0xFF171C23)
-    val surfaceHigh = Color(0xFF1D242D)
-    val border = Color(0xFF252C36)
-    val borderStrong = Color(0xFF33404F)
-    val text = Color(0xFFD7DEE8)
-    val textMuted = Color(0xFF8B98A9)
-    val textFaint = Color(0xFF5D6A7A)
-    val accent = Color(0xFF7AA2F7)
-    val accentDim = Color(0xFF3D5A8A)
-    val amber = Color(0xFFE0AF68)
-    val green = Color(0xFF9ECE6A)
-    val red = Color(0xFFF7768E)
-    val purple = Color(0xFFBB9AF7)
-    val cyan = Color(0xFF7DCFFF)
+    val background = Color(0xFFF2F5FA)
+    val surface = Color(0xFFFFFFFF)
+    val surfaceAlt = Color(0xFFF5F8FC)
+    val surfaceHigh = Color(0xFFE9EFF7)
+    val border = Color(0xFFDCE4F0)
+    val borderStrong = Color(0xFFC2CFE2)
+    val text = Color(0xFF16202E)
+    val textMuted = Color(0xFF5B6B82)
+    val textFaint = Color(0xFF8A99AE)
+    val accent = Color(0xFF1A73E8)
+    val accentDim = Color(0xFFDCE9FF)
+    val amber = Color(0xFFB45309)
+    val green = Color(0xFF07875A)
+    val red = Color(0xFFD92D20)
+    val purple = Color(0xFF7C3AED)
+    val cyan = Color(0xFF0891B2)
+
+    // The terminal keeps the dark palette so ANSI/output colors do not change.
+    val terminalBackground = Color(0xFF0B0D10)
+    val terminalForeground = Color(0xFFD7DEE8)
 }
 
-private val RexScheme = darkColorScheme(
+private val RexScheme = lightColorScheme(
     primary = RexColors.accent,
-    onPrimary = RexColors.background,
+    onPrimary = Color.White,
     primaryContainer = RexColors.accentDim,
     onPrimaryContainer = RexColors.text,
     secondary = RexColors.amber,
-    onSecondary = RexColors.background,
+    onSecondary = Color.White,
+    secondaryContainer = RexColors.accentDim,
+    onSecondaryContainer = RexColors.text,
     background = RexColors.background,
     onBackground = RexColors.text,
     surface = RexColors.surface,
     onSurface = RexColors.text,
     surfaceVariant = RexColors.surfaceAlt,
     onSurfaceVariant = RexColors.textMuted,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = RexColors.surfaceAlt,
+    surfaceContainer = RexColors.surfaceAlt,
+    surfaceContainerHigh = RexColors.surfaceHigh,
+    surfaceContainerHighest = RexColors.surfaceHigh,
     outline = RexColors.border,
     outlineVariant = RexColors.borderStrong,
     error = RexColors.red,
-    onError = RexColors.background,
+    onError = Color.White,
     tertiary = RexColors.green,
-    onTertiary = RexColors.background,
+    onTertiary = Color.White,
 )
 
 val MonoStyle = TextStyle(
